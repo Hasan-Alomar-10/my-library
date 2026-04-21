@@ -1,0 +1,84 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// تعريف القيم الممكنة لنوع الحساب
+model User {
+  id            Int           @id @default(autoincrement())
+  firstName     String
+  lastName      String
+  email         String        @unique
+  password      String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  accountType   AccountType   @default(USER)
+  accountStatus AccountStatus @default(ACTIVE)
+
+  emailVerified       Boolean   @default(false)
+  verificationCode    String?
+  verificationExpires DateTime?
+
+  // تأكد من إضافة هذين السطرين
+  resetPasswordCode    String?
+  resetPasswordExpires DateTime?
+
+  @@map("users")
+}
+
+enum AccountType {
+  ADMIN
+  USER
+  OWNER
+}
+
+enum AccountStatus {
+  ACTIVE
+  BANNED
+}
+
+model Book {
+  id            String   @id @default(cuid())
+  title         String
+  author        String
+  description   String?
+  bookUrl       String
+  coverImageUrl String
+  createdAt     DateTime @default(now())
+}
+
+model ContactMessage {
+  id        Int           @id @default(autoincrement())
+  name      String
+  email     String
+  subject   String
+  message   String        @db.Text
+  status    MessageStatus @default(UNREAD)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+enum MessageStatus {
+  UNREAD
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+model Slide {
+  id          String   @id @default(cuid())
+  imageUrl    String // رابط الصورة المباشر من موقع الرفع (مثل ImgBB)
+  description String? // وصف يظهر أسفل الصورة (اختياري)
+  order       Int      @default(0) // لترتيب العرض
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
